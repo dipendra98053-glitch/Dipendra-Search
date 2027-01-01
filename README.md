@@ -63,3 +63,27 @@ Replace the example URL with a site that permits crawling. The crawler stays on 
 3. More crawl controls and scheduling
 4. Separate image, video and news indexes/providers
 5. Optional public deployment with rate limits and a hosted database
+
+
+## New features
+
+- Public web search through DuckDuckGo's HTML interface, with the project's own SQLite index as a fallback.
+- Browser voice input where the browser supports the Web Speech API.
+- Recent-search suggestions stored in the browser's local storage.
+- Shortcuts to image, video and news search providers.
+
+## Important limitations
+
+Dipendra Search is an independent learning project, not a Google-scale search engine. Public web results are retrieved from DuckDuckGo; they are not crawled into a global index owned by this project. The external provider can rate-limit or change its HTML, so web results may temporarily be unavailable. In that case the app falls back to pages you have indexed locally. Image, video and news shortcuts open the corresponding DuckDuckGo search experience.
+
+Voice input depends on browser support and microphone permission. Search history stays in that browser and is not uploaded to the project.
+
+## Run locally
+
+Keep the virtual environment active and run:
+
+```bash
+py -m uvicorn main:app --reload
+```
+
+Then open http://127.0.0.1:8000.

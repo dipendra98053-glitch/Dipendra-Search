@@ -1,0 +1,21 @@
+DIPENDRA SEARCH — FIRST WORKING VERSION
+========================================
+
+1. Install Python 3.11 or newer.
+2. Open Command Prompt in this folder.
+3. Run:
+
+   py -m venv .venv
+   .venv\\Scripts\\activate
+   py -m pip install -r requirements.txt
+   py -m uvicorn main:app --reload
+
+4. Open http://127.0.0.1:8000
+
+To index a website you are permitted to crawl, open a second Command Prompt:
+
+   .venv\\Scripts\\activate
+   py main.py crawl https://example.com --max-pages 20
+
+The crawler stays on that host, checks robots.txt and waits between requests.
+The search engine searches only its own local index; it is not a full-web index.

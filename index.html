@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Dipendra Search</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#202124;background:#fff}*{box-sizing:border-box}body{margin:0;min-height:100vh}header{height:58px;display:flex;justify-content:flex-end;align-items:center;gap:20px;padding:0 28px;font-size:13px}header a{color:#333;text-decoration:none}main{max-width:760px;margin:100px auto 40px;padding:0 22px;text-align:center}.logo{font-size:clamp(42px,8vw,68px);font-weight:600;letter-spacing:-4px;margin-bottom:28px}.logo span:nth-child(1),.logo span:nth-child(4),.logo span:nth-child(7){color:#4285f4}.logo span:nth-child(2),.logo span:nth-child(6){color:#ea4335}.logo span:nth-child(3){color:#fbbc05}.logo span:nth-child(5){color:#34a853}.logo span:nth-child(8){color:#ea4335}.searchbox{height:48px;border:1px solid #dfe1e5;border-radius:28px;display:flex;align-items:center;padding:0 16px;box-shadow:0 1px 6px #00000012}.searchbox:hover,.searchbox:focus-within{box-shadow:0 1px 8px #00000028;border-color:transparent}.searchbox input{border:0;outline:0;flex:1;font-size:16px;min-width:0}.magnify{color:#9aa0a6;margin-right:12px;font-size:19px}.buttons{margin-top:28px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}button{background:#f8f9fa;border:1px solid #f8f9fa;border-radius:4px;padding:10px 16px;color:#3c4043;cursor:pointer;font-size:14px}button:hover{border-color:#dadce0;box-shadow:0 1px 1px #00000010}.tagline{font-size:13px;color:#5f6368;margin-top:24px}.tabs{font-size:13px;margin-top:18px}.tabs a{color:#1a73e8;text-decoration:none;margin:0 7px}.results{max-width:680px;margin:55px auto 90px;text-align:left}.count{font-size:13px;color:#70757a;margin-bottom:24px}.result{margin-bottom:27px}.result-title{font-size:20px;color:#1a0dab;text-decoration:none}.result-title:hover{text-decoration:underline}.url{font-size:13px;color:#188038;margin-top:4px;overflow-wrap:anywhere}.result p{font-size:14px;line-height:1.5;color:#4d5156;margin:6px 0}.empty,.status{font-size:14px;color:#5f6368}.status{margin:20px auto;min-height:18px}footer{position:fixed;bottom:0;background:#f2f2f2;color:#70757a;padding:15px 25px;width:100%;font-size:13px}@media(max-width:600px){main{margin-top:75px}.results{margin-top:42px}header{padding:0 18px}}
+</style>
+</head>
+<body>
+<header><a href="https://github.com/dipendra98053-glitch/Dipendra-Search" target="_blank" rel="noopener">Project on GitHub</a></header>
+<main>
+<div class="logo" aria-label="Dipendra Search"><span>D</span><span>i</span><span>p</span><span>e</span><span>n</span><span>d</span><span>r</span><span>a</span></div>
+<form id="searchForm">
+<div class="searchbox"><span class="magnify" aria-hidden="true">⌕</span><input id="searchInput" name="q" placeholder="Search the web" autocomplete="off" list="searchSuggestions" autofocus><datalist id="searchSuggestions"></datalist></div>
+<div class="buttons"><button type="submit">Dipendra Search</button><button type="button" id="voiceSearch">🎙 Voice</button><button type="button" id="clearSearch">Clear</button></div>
+</form>
+<div class="tagline">An independent search project built by Dipendra Patel.</div>
+<div class="tabs"><a id="imageTab" href="https://duckduckgo.com/?ia=images" target="_blank" rel="noopener">Images</a> · <a id="videoTab" href="https://duckduckgo.com/?ia=videos" target="_blank" rel="noopener">Videos</a> · <a id="newsTab" href="https://duckduckgo.com/?ia=news" target="_blank" rel="noopener">News</a></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<section id="results" class="results"></section>
+</main>
+<footer>Dipendra Search · Web results provided by a public search source · Not affiliated with Google</footer>
+<script>
+(()=>{
+const form=document.getElementById("searchForm"),input=document.getElementById("searchInput"),results=document.getElementById("results"),status=document.getElementById("status"),list=document.getElementById("searchSuggestions"),key="dipendra-search-history-v1";
+const history=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(q){const h=history().filter(x=>x!==q);h.unshift(q);localStorage.setItem(key,JSON.stringify(h.slice(0,12)))}
+function render(items){results.innerHTML="";if(!items.length){results.innerHTML='<p class="empty">No results found. Try another search.</p>';return}const count=document.createElement("p");count.className="count";count.textContent="Web search results";results.appendChild(count);for(const item of items){const article=document.createElement("article");article.className="result";article.innerHTML='<a class="result-title" target="_blank" rel="noopener noreferrer" href="'+esc(item.url)+'">'+esc(item.title)+'</a><div class="url">'+esc(item.url)+'</div><p>'+esc(item.snippet)+'</p>';results.appendChild(article)}}
+input.addEventListener("input",()=>{list.innerHTML="";const q=input.value.toLowerCase();history().filter(x=>x.toLowerCase().includes(q)).slice(0,6).forEach(x=>{const o=document.createElement("option");o.value=x;list.appendChild(o)});for(const id of ["imageTab","videoTab","newsTab"]){const a=document.getElementById(id);a.href=a.href.split("&q=")[0]+"&q="+encodeURIComponent(input.value)}});
+document.getElementById("clearSearch").addEventListener("click",()=>{input.value="";results.innerHTML="";status.textContent="";input.focus()});
+form.addEventListener("submit",async e=>{e.preventDefault();const q=input.value.trim();if(!q)return;save(q);status.textContent="Searching…";results.innerHTML="";try{const response=await fetch("/api/search?q="+encodeURIComponent(q));if(!response.ok)throw new Error("Search service is temporarily unavailable.");const data=await response.json();render(data.results||[]);status.textContent=data.results?.length?"":"Search completed."; }catch(err){status.textContent=err.message+" Please try again shortly."}});
+const voice=document.getElementById("voiceSearch"),SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){voice.disabled=true;voice.title="Voice search is not supported by this browser"}else{voice.addEventListener("click",()=>{const r=new SR();r.lang=navigator.language||"en-IN";r.interimResults=false;r.onresult=e=>{input.value=e.results[0][0].transcript;form.requestSubmit()};r.onerror=()=>{status.textContent="Voice search could not start. You can type your search instead."};r.start()})}
+})();
+</script>
+</body></html>

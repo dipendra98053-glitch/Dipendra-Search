@@ -1,89 +1,63 @@
 # Dipendra Search
 
-An independent, beginner-friendly search engine starter project. It runs locally on your Windows laptop and searches pages that you explicitly add to its local index.
+Dipendra Search has two parts:
 
-## What it includes
+1. **Public website** — a responsive static homepage hosted on Vercel, with a serverless endpoint for web search.
+2. **Local learning backend** — a Python/FastAPI crawler and SQLite index that you can run on your own computer.
 
-- A clean, responsive search homepage
-- A local SQLite page index
-- A same-domain website crawler
-- A crawler that checks `robots.txt`, uses a descriptive User-Agent, and waits between requests
-- Basic BM25-style relevance ranking
-- JSON search endpoint at `/api/search?q=your+query`
-- No paid search API or API key
+## Public website
 
-> This is a learning project, not a full-web Google replacement. It only searches pages you have indexed. Crawl only sites you own or are permitted to crawl, and respect their terms and robots.txt.
+Open the deployed website from the Vercel project. The search endpoint fetches public web results from DuckDuckGo's HTML interface. The provider may rate-limit requests or change its page format, so results are not guaranteed to be available every time.
 
-## Requirements
+This is an independent learning project, not a Google-scale search engine. It does not own or maintain a global web index. Images, videos and news shortcuts open DuckDuckGo's corresponding search experiences.
 
-- Python 3.11+
-- Windows 10/11, macOS, or Linux
+## Run the Python learning backend on Windows
 
-## Run on Windows
-
-Open Command Prompt in this folder:
+Open Command Prompt in the repository folder, then run:
 
 ```bat
+cd local_backend
 py -m venv .venv
-.venv\Scripts\activate
+.venv\\Scripts\\activate
 py -m pip install -r requirements.txt
 py -m uvicorn main:app --reload
 ```
 
 Open http://127.0.0.1:8000 in your browser.
 
-## Add a website to your index
+## Crawl a website into your local index
 
-Open a second Command Prompt in this folder:
+Open a second Command Prompt, navigate to `local_backend`, activate its virtual environment, and run:
 
 ```bat
-.venv\Scripts\activate
+.venv\\Scripts\\activate
 py main.py crawl https://example.com --max-pages 20
 ```
 
-Replace the example URL with a site that permits crawling. The crawler stays on that host, checks robots.txt, and pauses between requests.
+Only crawl sites you own or have permission to crawl. The crawler stays on the same host, checks `robots.txt`, uses a descriptive User-Agent and pauses between requests.
 
-## Useful endpoints
+## Features
 
-- Homepage: `/`
-- Search page: `/search?q=python`
-- JSON API: `/api/search?q=python`
+- Responsive search homepage
+- Web search endpoint backed by a public search provider
+- Browser voice input where supported
+- Recent-search suggestions stored in browser local storage
+- Images, videos and news shortcuts
+- Optional local SQLite index, crawler and BM25-style ranking
 
-## Project files
+## Project structure
 
-- `main.py` — FastAPI app, crawler, database and ranking
-- `requirements.txt` — Python dependencies
-- `START_HERE.txt` — beginner setup instructions
-- `dipendra_search.db` — generated locally when the app starts (not committed)
-
-## Roadmap
-
-1. Search suggestions and pagination
-2. Better parsing, deduplication and ranking
-3. More crawl controls and scheduling
-4. Separate image, video and news indexes/providers
-5. Optional public deployment with rate limits and a hosted database
-
-
-## New features
-
-- Public web search through DuckDuckGo's HTML interface, with the project's own SQLite index as a fallback.
-- Browser voice input where the browser supports the Web Speech API.
-- Recent-search suggestions stored in the browser's local storage.
-- Shortcuts to image, video and news search providers.
+- `index.html` — public search homepage
+- `api/search.js` — Vercel Node.js serverless search endpoint
+- `vercel.json` — Vercel function configuration
+- `local_backend/main.py` — optional local Python/FastAPI app and crawler
+- `local_backend/requirements.txt` — local Python dependencies
+- `START_HERE.txt` — beginner setup notes
 
 ## Important limitations
 
-Dipendra Search is an independent learning project, not a Google-scale search engine. Public web results are retrieved from DuckDuckGo; they are not crawled into a global index owned by this project. The external provider can rate-limit or change its HTML, so web results may temporarily be unavailable. In that case the app falls back to pages you have indexed locally. Image, video and news shortcuts open the corresponding DuckDuckGo search experience.
-
-Voice input depends on browser support and microphone permission. Search history stays in that browser and is not uploaded to the project.
-
-## Run locally
-
-Keep the virtual environment active and run:
-
-```bash
-py -m uvicorn main:app --reload
-```
-
-Then open http://127.0.0.1:8000.
+- Public web results come from DuckDuckGo; they are not generated from a proprietary index owned by this project.
+- The public search provider may rate-limit requests or change its HTML.
+- The hosted serverless service does not store the Python SQLite index. The local crawler/index is for running on your computer.
+- Voice search depends on browser support and microphone permission.
+- Search history is kept in the current browser and is not uploaded.

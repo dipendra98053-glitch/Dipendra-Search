@@ -294,13 +294,27 @@ footer{position:fixed;bottom:0;background:#f2f2f2;color:#70757a;padding:15px 25p
 <main>
 <div class="logo" aria-label="Dipendra Search"><span>D</span><span>i</span><span>p</span><span>e</span><span>n</span><span>d</span><span>r</span><span>a</span></div>
 <form action="/search" method="get">
-<div class="searchbox"><span class="magnify" aria-hidden="true">⌕</span><input name="q" value="" placeholder="Search the web" autocomplete="off" autofocus></div>
-<div class="buttons"><button type="submit">Dipendra Search</button><button type="button" onclick="const field=document.querySelector('input[name=q]');field.value='';field.focus()">Clear</button></div>
+<div class="searchbox"><span class="magnify" aria-hidden="true">⌕</span><input id="searchInput" name="q" value="" placeholder="Search the web" autocomplete="off" list="searchSuggestions" autofocus><datalist id="searchSuggestions"></datalist></div>
+<div class="buttons"><button type="submit">Dipendra Search</button><button type="button" id="voiceSearch">🎙 Voice</button><button type="button" onclick="const field=document.querySelector('input[name=q]');field.value='';field.focus()">Clear</button></div>
 </form>
-<div class="tagline">Independent search · Web results plus your personal index.</div>
+<div class="tagline">Independent search · Web results plus your personal index.</div><div class="tagline"><a id="imageTab" href="https://duckduckgo.com/?ia=images">Images</a> · <a id="videoTab" href="https://duckduckgo.com/?ia=videos">Videos</a> · <a id="newsTab" href="https://duckduckgo.com/?ia=news">News</a></div>
 <section class="results"><!-- RESULTS --></section>
 </main>
 <footer>Dipendra Search · A learning project · Results come from your own local index</footer>
+<script>
+(()=>{
+ const input=document.getElementById("searchInput");
+ if(!input)return;
+ const list=document.getElementById("searchSuggestions");
+ const key="dipendra-search-history-v1";
+ const get=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(e){return []}};
+ input.addEventListener("input",()=>{list.innerHTML="";const q=input.value.toLowerCase();get().filter(x=>x.toLowerCase().includes(q)).slice(0,6).forEach(x=>{const o=document.createElement("option");o.value=x;list.appendChild(o)});
+ ["imageTab","videoTab","newsTab"].forEach(id=>{const a=document.getElementById(id);a.href=a.href.split("&q=")[0]+"&q="+encodeURIComponent(input.value)});});
+ input.form.addEventListener("submit",()=>{const q=input.value.trim();if(q){const h=get().filter(x=>x!==q);h.unshift(q);localStorage.setItem(key,JSON.stringify(h.slice(0,12)))}});
+ const voice=document.getElementById("voiceSearch");const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){voice.disabled=true;voice.title="Voice search is not supported by this browser"}else{voice.addEventListener("click",()=>{const r=new SR();r.lang=navigator.language||"en-IN";r.interimResults=false;r.onresult=e=>{input.value=e.results[0][0].transcript;input.form.requestSubmit()};r.start()})}
+})();
+</script>
 </body></html>'''
 
 

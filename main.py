@@ -228,7 +228,9 @@ def home():
 
 @app.get("/api/search")
 def api_search(q: str = Query(default="", max_length=200)):
-    return {"query": q, "results": search_pages(q)}
+    web_results = search_web(q)
+    results = web_results or search_pages(q)
+    return {"query": q, "results": results, "mode": "web" if web_results else "local"}
 
 
 @app.get("/search", response_class=HTMLResponse)
@@ -300,7 +302,7 @@ footer{position:fixed;bottom:0;background:#f2f2f2;color:#70757a;padding:15px 25p
 <div class="tagline">Independent search · Web results plus your personal index.</div><div class="tagline"><a id="imageTab" href="https://duckduckgo.com/?ia=images">Images</a> · <a id="videoTab" href="https://duckduckgo.com/?ia=videos">Videos</a> · <a id="newsTab" href="https://duckduckgo.com/?ia=news">News</a></div>
 <section class="results"><!-- RESULTS --></section>
 </main>
-<footer>Dipendra Search · A learning project · Results come from your own local index</footer>
+<footer>Dipendra Search · A learning project · Web results with your own local index as fallback</footer>
 <script>
 (()=>{
  const input=document.getElementById("searchInput");

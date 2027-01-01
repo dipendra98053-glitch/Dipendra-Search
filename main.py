@@ -193,6 +193,29 @@ def search_pages(query: str, limit: int = 10):
     return [result for _, result in ranked[:limit]]
 
 
+def search_web(query: str, limit: int = 10):
+    """Use DuckDuckGo's public HTML results as a free web-search fallback."""
+    query = (query or "").strip()[:200]
+    if not query: return []
+    try:
+        response = requests.get("https://html.duckduckgo.com/html/", params={"q": query}, headers={"User-Agent": "Mozilla/5.0 (compatible; DipendraSearch/1.0)"}, timeout=12)
+        response.raise_for_status()
+        soup = BeautifulSoup(response.text, "html.parser")
+        results = []
+        for item in soup.select(".result"):
+            link = item.select_one("a.result__a")
+            snippet = item.select_one(".result__snippet")
+            if not link or not link.get("href"): continue
+            href = link["href"]
+            if href.startswith("//"): href = "https:" + href
+            if not href.startswith(("http://", "https://")): continue
+            results.append({"title": link.get_text(" ", strip=True)[:300], "url": href, "snippet": snippet.get_text(" ", strip=True)[:500] if snippet else "Public web result"})
+            if len(results) >= max(1, min(limit, 20)): break
+        return results
+    except requests.RequestException as exc:
+        print(f"Web search unavailable: {exc}")
+        return []
+
 @app.on_event("startup")
 def startup():
     init_db()
@@ -211,7 +234,7 @@ def api_search(q: str = Query(default="", max_length=200)):
 @app.get("/search", response_class=HTMLResponse)
 def search_page(q: str = ""):
     safe_q = (q or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    results = search_pages(q)
+    results = search_web(q) or search_pages(q)
     cards = ""
     for result in results:
         title = result["title"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -223,8 +246,8 @@ def search_page(q: str = ""):
             f'<div class="url">{url}</div><p>{snippet}</p></article>'
         )
     if not cards:
-        cards = '<p class="empty">No matches in your local index yet. Index a permitted website first.</p>'
-    return HTML.replace("<!-- RESULTS -->", f'<p class="count">Results from your local index</p>{cards}').replace(
+        cards = '<p class="empty">No results available right now. Please try another search.</p>'
+    return HTML.replace("<!-- RESULTS -->", f'<p class="count">Web results (with local index fallback)</p>{cards}').replace(
         'value=""', f'value="{safe_q}"'
     )
 
@@ -271,10 +294,10 @@ footer{position:fixed;bottom:0;background:#f2f2f2;color:#70757a;padding:15px 25p
 <main>
 <div class="logo" aria-label="Dipendra Search"><span>D</span><span>i</span><span>p</span><span>e</span><span>n</span><span>d</span><span>r</span><span>a</span></div>
 <form action="/search" method="get">
-<div class="searchbox"><span class="magnify" aria-hidden="true">⌕</span><input name="q" value="" placeholder="Search your indexed websites" autocomplete="off" autofocus></div>
+<div class="searchbox"><span class="magnify" aria-hidden="true">⌕</span><input name="q" value="" placeholder="Search the web" autocomplete="off" autofocus></div>
 <div class="buttons"><button type="submit">Dipendra Search</button><button type="button" onclick="const field=document.querySelector('input[name=q]');field.value='';field.focus()">Clear</button></div>
 </form>
-<div class="tagline">Independent search. Your own index.</div>
+<div class="tagline">Independent search · Web results plus your personal index.</div>
 <section class="results"><!-- RESULTS --></section>
 </main>
 <footer>Dipendra Search · A learning project · Results come from your own local index</footer>
